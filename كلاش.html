@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>قريتي — ClashLite Full (بدون إنترنت)</title>
+<style>
+  :root{
+    --bg:#f3e9d7; --panel:#fdfaf5; --accent:#d97706; --muted:#6b7280; --danger:#ef4444;
+    --sand1:#e9d7b9; --sand2:#f4e6cc;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,Segoe UI,Arial;background:
+    radial-gradient(800px 200px at 10% 10%,#fff6ea 0%, #f3e9d7 15%, #efe2c6 40%, var(--sand1) 100%);
+    color:#111;padding:10px}
+  header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,#f59e0b,#f97316);display:flex;align-items:center;justify-content:center;font-weight:800;color:#051}
+  h1{margin:0;font-size:20px}
+  .subtitle{font-size:13px;color:var(--muted)}
+  .layout{display:grid;grid-template-columns:320px 1fr;gap:12px}
+  @media(max-width:900px){.layout{grid-template-columns:1fr} .sidebar{order:2}}
+  .sidebar{background:var(--panel);padding:12px;border-radius:12px;height:calc(100vh - 120px);overflow:auto;border:1px solid rgba(0,0,0,0.04)}
+  nav button{display:block;width:100%;text-align:right;padding:10px;border-radius:8px;margin-bottom:8px;background:transparent;border:1px solid rgba(0,0,0,0.04);color:inherit;cursor:pointer}
+  nav button.active{background:var(--accent);color:#021;font-weight:700}
+  .main{padding:12px}
+  .panel{background:linear-gradient(180deg,rgba(255,255,255,0.9),transparent);padding:12px;border-radius:12px;margin-bottom:12px}
+  .resources{display:flex;gap:8px;justify-content:space-between;margin-left:8px}
+  .res{flex:1;padding:8px;border-radius:8px;background:linear-gradient(180deg,rgba(0,0,0,0.03),rgba(255,255,255,0.4));text-align:center}
+  .res small{display:block;color:var(--muted)}
+  /* village */
+  .village-wrap{background:linear-gradient(180deg,var(--sand2),var(--sand1));padding:12px;border-radius:12px;box-shadow:0 8px 30px rgba(15,23,42,0.05)}
+  .village{position:relative;height:640px;border-radius:8px;overflow:hidden;border:1px dashed rgba(0,0,0,0.03)}
+  .grid{display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(6,1fr);gap:6px;padding:10px;height:100%}
+  .cell{background:transparent;border-radius:8px;position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .cell .slot{width:100%;height:100%;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:6px}
+  .cell .slot img{max-width:70%;max-height:70%}
+  .hud{display:flex;gap:8px;align-items:center}
+  .btn{padding:8px 12px;border-radius:8px;border:0;background:var(--accent);color:#021;cursor:pointer}
+  .small-btn{padding:6px 8px;border-radius:6px;border:0;background:rgba(0,0,0,0.06);cursor:pointer}
+  .list .item{display:flex;justify-content:space-between;align-items:center;padding:8px;border-radius:8px;background:linear-gradient(180deg,rgba(0,0,0,0.02),transparent);margin-bottom:8px}
+  .progress{height:10px;background:rgba(0,0,0,0.06);border-radius:6px;overflow:hidden}
+  .progress > i{display:block;height:100%;background:linear-gradient(90deg,#f97316,#f59e0b);width:0%}
+  .arena{height:420px;border-radius:8px;background:linear-gradient(180deg,#ffedd5,#fde68a);display:flex;align-items:center;justify-content:space-around;position:relative;padding:12px}
+  .castle{width:180px;height:160px;border-radius:12px;background:linear-gradient(180deg,#7c2d12,#ef8a3a);display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,0.12)}
+  .troop{width:44px;height:44px;border-radius:8px;background:linear-gradient(180deg,#ef4444,#b91c1c);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;margin:6px}
+  footer{text-align:center;color:var(--muted);padding:10px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">ق</div>
+    <div>
+      <h1>قريتي — ClashLite (نظام حقيقي)</h1>
+      <div class="subtitle">نسخة صحراء، مدمجة بالكامل — تعمل بدون إنترنت</div>
+    </div>
+  </div>
+  <div class="resources" style="width:420px">
+    <div class="res"><small>ذهب</small><strong id="gold">0</strong></div>
+    <div class="res"><small>إكسير</small><strong id="elixir">0</strong></div>
+    <div class="res"><small>سعة المخازن</small><strong id="cap">500</strong></div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <nav>
+      <button data-view="village" class="active">القرية</button>
+      <button data-view="build">البناء & الترقية</button>
+      <button data-view="train">التدريب</button>
+      <button data-view="battle">المعركة</button>
+      <button data-view="save">حفظ/تحميل</button>
+    </nav>
+
+    <div class="panel">
+      <strong>حالة اللاعب</strong>
+      <div style="margin-top:8px;color:var(--muted)">المستوى: <span id="level">1</span></div>
+      <div style="margin-top:6px;color:var(--muted)">انتصارات: <span id="wins">0</span></div>
+    </div>
+
+    <div class="panel">
+      <strong>أوامر سريعة</strong>
+      <div style="margin-top:8px;color:var(--muted);font-size:13px">
+        - اضغط خلية لوضع مبنى أو عرض معلومات.<br>
+        - اضغط بناء ثم اختر مبنى ثم اضغط خلية لوضعه.<br>
+        - التدريب يستخدم موارد ويضع وحدات في الطابور.
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- VILLAGE -->
+    <section id="view_village" class="panel view">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong>القرية</strong>
+        <div class="hud">
+          <button id="playMusic" class="small-btn">تشغيل/إيقاف الموسيقى</button>
+          <button id="fastForward" class="small-btn">×2 سرعة</button>
+          <button id="openBuild" class="btn">بناء/ترقية</button>
+        </div>
+      </div>
+
+      <div style="margin-top:12px" class="village-wrap">
+        <div class="village" id="village">
+          <div class="grid" id="grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BUILD -->
+    <section id="view_build" class="panel view" style="display:none">
+      <strong>البناء والترقية</strong>
+      <div style="margin-top:8px" id="buildPanel">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+          <!-- build options -->
+        </div>
+        <div id="buildQueue"></div>
+      </div>
+    </section>
+
+    <!-- TRAIN -->
+    <section id="view_train" class="panel view" style="display:none">
+      <strong>التدريب</strong>
+      <div style="margin-top:8px" id="trainPanel"></div>
+    </section>
+
+    <!-- BATTLE -->
+    <section id="view_battle" class="panel view" style="display:none">
+      <strong>المعارك</strong>
+      <div style="margin-top:12px" class="arena" id="arena">
+        <div style="text-align:center">
+          <div class="castle" id="enemyCastle"><div>قلعة العدو</div><div class="progress" style="width:140px;margin-top:8px"><i id="enemyHpBar" style="width:100%"></i></div></div>
+        </div>
+        <div style="text-align:center">
+          <div style="margin-bottom:8px">قواتك</div>
+          <div id="armyPreview" style="display:flex;flex-wrap:wrap;justify-content:center"></div>
+          <div style="margin-top:12px">
+            <button id="btnAttack" class="btn">إرسال الهجوم</button>
+          </div>
+        </div>
+        <div style="text-align:center">
+          <div class="castle" id="myCastle"><div>قريتي</div><div class="progress" style="width:140px;margin-top:8px"><i id="myHpBar" style="width:100%"></i></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SAVE -->
+    <section id="view_save" class="panel view" style="display:none">
+      <strong>حفظ وتحميل</strong>
+      <div style="margin-top:8px">
+        <div style="display:flex;gap:8px">
+          <button id="btnSaveLocal" class="btn">حفظ محلي</button>
+          <button id="btnLoadLocal" class="small-btn">تحميل</button>
+          <button id="btnExport" class="small-btn">تصدير</button>
+          <button id="btnImport" class="small-btn">استيراد</button>
+        </div>
+        <div style="margin-top:8px;color:var(--muted);font-size:13px">التقدم محفوظ في localStorage ويمكنك تصديره.</div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer>نسخة متقدمة مُعدَّلة — تعمل بالكامل دون إنترنت. (التصميم مسطح وخفيف)</footer>
+
+<script>
+/* ============================
+   موارد وبيانات المباني/الوحدات
+   ============================ */
+const buildingDefs = [
+  { id:'town', title:'المبنى الرئيسي', cost:{gold:0,elixir:0}, baseGen:{gold:0,elixir:0}, storage:0, maxLevel:5, svg: svgTown() },
+  { id:'goldMine', title:'منجم ذهب', cost:{gold:100,elixir:0}, baseGen:{gold:5,elixir:0}, storage:0, maxLevel:5, svg: svgGoldMine() },
+  { id:'elixirPump', title:'مضخة إكسير', cost:{gold:120,elixir:0}, baseGen:{gold:0,elixir:6}, storage:0, maxLevel:5, svg: svgElixirPump() },
+  { id:'cannon', title:'مدفع', cost:{gold:150,elixir:50}, baseGen:{gold:0,elixir:0}, storage:0, maxLevel:5, svg: svgCannon() },
+  { id:'storage', title:'مخزن موارد', cost:{gold:200,elixir:150}, baseGen:{gold:0,elixir:0}, storage:300, maxLevel:5, svg: svgStorage() }
+];
+
+const troopDefs = [
+  { id:'barb', title:'محارب', cost:{gold:50,elixir:10}, atk:12, hp:40, trainTime:6, svg: svgBarb() },
+  { id:'arch', title:'رامية', cost:{gold:40,elixir:20}, atk:9, hp:28, trainTime:5, svg: svgArch() }
+];
+
+/* ============================
+   حالة اللاعب (وحدة التخزين)
+   ============================ */
+let state = JSON.parse(localStorage.getItem('clash_state') || 'null') || {
+  gold: 250, elixir: 150, capacity: 500, level:1, wins:0,
+  grid: new Array(6*7).fill(null), // كل خلية = null أو مبنى {id, level}
+  buildQueue: [], // عناصر البناء: {slot, typeId, finishAt}
+  trainQueue: [], // عناصر التدريب: {typeId, finishAt}
+  army: [], // وحدات مُدرّبة جاهزة
+  musicOn: true,
+  speed: 1
+};
+
+/* ============================
+   واجهة وتجسيد الشبكة
+   ============================ */
+const GRID_ROWS = 6, GRID_COLS = 7;
+const gridEl = document.getElementById('grid');
+function renderGrid(){
+  gridEl.innerHTML = '';
+  for(let r=0;r<GRID_ROWS;r++){
+    for(let c=0;c<GRID_COLS;c++){
+      const idx = r*GRID_COLS + c;
+      const cell = document.createElement('div'); cell.className='cell'; cell.dataset.idx = idx;
+      const slot = document.createElement('div'); slot.className='slot';
+      const content = state.grid[idx];
+      if(content){
+        const def = buildingDefs.find(b=>b.id===content.id);
+        // show SVG image
+        const img = document.createElement('div');
+        img.innerHTML = def.svg;
+        img.style.width = '80%'; img.style.height = '80%';
+        const title = document.createElement('div'); title.style.fontSize='12px'; title.style.marginTop='6px'; title.textContent = def.title + ' (Lv.'+content.level+')';
+        slot.appendChild(img); slot.appendChild(title);
+      } else {
+        // empty tile (small sand marker)
+        slot.innerHTML = '';
+      }
+      cell.appendChild(slot);
+      gridEl.appendChild(cell);
+      cell.addEventListener('click', ()=>onCellClick(idx));
+    }
+  }
+}
+
+/* ============================
+   وضع البناء والترقية
+   ============================ */
+let selectedBuild = null;
+function showBuildPanel(){
+  const container = document.querySelector('#view_build .panel') || document.getElementById('buildPanel'); // not strict
+  const area = document.querySelector('#view_build div[style]') || document.getElementById('buildPanel');
+  const wrapper = document.querySelector('#view_build div[style]') || document.getElementById('buildPanel');
+  // Render options
+  const opts = document.querySelector('#view_build div[style] > div') || wrapper.querySelector('div:first-child');
+  // Clear first child container
+  const target = wrapper.querySelector('div') || wrapper;
+  // We'll build a small list area:
+  wrapper.innerHTML = '<div style=\"display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px\" id=\"buildOptions\"></div><div id=\"buildQueue\"></div>';
+  const buildOptions = document.getElementById('buildOptions');
+  buildingDefs.forEach((b, i)=>{
+    const el = document.createElement('div'); el.className='item'; el.style=minStyle();
+    el.innerHTML = `<div style="display:flex;align-items:center;gap:8px"><div style="width:54px;height:54px">${b.svg}</div><div><strong>${b.title}</strong><div style="font-size:12px;color:${getMuted()};">تكلفة: ${b.cost.gold} ذهب، ${b.cost.elixir} إكسير</div></div></div>`;
+    const btn = document.createElement('button'); btn.textContent='اختر'; btn.className='small-btn';
+    btn.addEventListener('click', ()=>{ selectedBuild = b.id; alert('اختر خلية في القرية لوضع '+b.title); });
+    el.appendChild(btn);
+    buildOptions.appendChild(el);
+  });
+  renderBuildQueue();
+}
+function minStyle(){ return 'padding:8px;border-radius:8px;background:linear-gradient(180deg,rgba(0,0,0,0.02),transparent);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center' }
+function getMuted(){ return 'var(--muted)' }
+
+function onCellClick(idx){
+  // if placing
+  if(selectedBuild){
+    const def = buildingDefs.find(b=>b.id===selectedBuild);
+    if(state.gold < def.cost.gold || state.elixir < def.cost.elixir){
+      beep('error'); alert('موارد غير كافية لبناء '+def.title); selectedBuild=null; return;
+    }
+    // خصم التكلفة الآن، وضع بناء في الطابور (يسمح بالترقية لاحقاً)
+    state.gold -= def.cost.gold; state.elixir -= def.cost.elixir;
+    const buildTime = 8 + (def.maxLevel*2); // base time (sec) for example
+    const finishAt = Date.now() + buildTime*1000 / state.speed;
+    state.buildQueue.push({slot:idx, typeId:def.id, finishAt});
+    saveState();
+    selectedBuild = null;
+    renderAll();
+    beep('place');
+    return;
+  }
+
+  // عرض معلومات حالية أو ترقية
+  const content = state.grid[idx];
+  if(!content){
+    // empty
+    alert('هذه الخلية فارغة.\nلا حاجة للقيام بشيء الآن.');
+    return;
+  }
+  const def = buildingDefs.find(b=>b.id===content.id);
+  const canUpgrade = content.level < def.maxLevel;
+  const upgradeCost = { gold: Math.floor(def.cost.gold * (1 + content.level*0.8)), elixir: Math.floor(def.cost.elixir * (1 + content.level*0.5)) };
+  const msg = `${def.title}\nالمستوى: ${content.level}\n${canUpgrade? 'ترقية متاحة - التكلفة: '+upgradeCost.gold+' ذهب، '+upgradeCost.elixir+' إكسير' : 'وصلت للمستوى الأقصى'}`;
+  if(canUpgrade && confirm(msg + '\n\nهل تود ترقية هذا المبنى؟')) {
+    if(state.gold < upgradeCost.gold || state.elixir < upgradeCost.elixir){ alert('موارد غير كافية للترقية'); return; }
+    state.gold -= upgradeCost.gold; state.elixir -= upgradeCost.elixir;
+    const upTime = 10 + content.level*5;
+    const finishAt = Date.now() + upTime*1000 / state.speed;
+    state.buildQueue.push({slot:idx, typeId:content.id, upgrade:true, finishAt});
+    saveState(); renderAll(); beep('upgrade');
+  } else {
+    alert(msg);
+  }
+}
+
+/* ============================
+   عرض قائمة بناء / صف البناء
+   ============================ */
+function renderBuildQueue(){
+  const container = document.getElementById('buildQueue');
+  container.innerHTML = '<strong style="display:block;margin-bottom:8px">صف البناء</strong>';
+  if(state.buildQueue.length===0){ container.innerHTML += '<div style="color:var(--muted)">الصف فارغ</div>'; return; }
+  state.buildQueue.sort((a,b)=>a.finishAt-b.finishAt);
+  state.buildQueue.forEach((q,i)=>{
+    const def = buildingDefs.find(d=>d.id===q.typeId);
+    const el = document.createElement('div'); el.className='item';
+    const remaining = Math.max(0, Math.round((q.finishAt - Date.now())/1000));
+    el.innerHTML = `<div><strong>${def.title}</strong><div style="font-size:12px;color:var(--muted)">${q.upgrade? 'ترقية':'بناء'} — الخلية: ${q.slot}</div></div>
+      <div style="width:180px"><div class="progress"><i style="width:${Math.min(100, Math.max(0, (1 - (q.finishAt-Date.now())/( (q.finishAt - (Date.now()-1)) ))*100))}%"></i></div><div style="font-size:12px;color:var(--muted);margin-top:6px">${remaining}s</div></div>`;
+    container.appendChild(el);
+  });
+}
+
+/* ============================
+   تدريب الوحدات / طابور التدريب
+   ============================ */
+function renderTrainPanel(){
+  const panel = document.getElementById('trainPanel');
+  panel.innerHTML = '';
+  troopDefs.forEach(t=>{
+    const el = document.createElement('div'); el.className='item';
+    el.innerHTML = `<div><strong>${t.title}</strong><div style="font-size:12px;color:var(--muted)">تكلفة: ${t.cost.gold} ذهب، ${t.cost.elixir} إكسير — وقت: ${t.trainTime}s</div></div>`;
+    const btn = document.createElement('button'); btn.className='small-btn'; btn.textContent='تدريب';
+    btn.addEventListener('click', ()=>{
+      if(state.gold < t.cost.gold || state.elixir < t.cost.elixir){ alert('موارد غير كافية'); beep('error'); return; }
+      state.gold -= t.cost.gold; state.elixir -= t.cost.elixir;
+      const finishAt = Date.now() + t.trainTime*1000 / state.speed;
+      state.trainQueue.push({typeId:t.id, finishAt});
+      saveState(); renderAll(); beep('train');
+    });
+    el.appendChild(btn);
+    panel.appendChild(el);
+  });
+
+  // صف التدريب
+  const qDiv = document.createElement('div'); qDiv.style.marginTop='12px';
+  qDiv.innerHTML = '<strong>صف التدريب</strong>';
+  if(state.trainQueue.length===0){ qDiv.innerHTML += '<div style="color:var(--muted)">الصف فارغ</div>'; }
+  state.trainQueue.forEach(q=>{
+    const t = troopDefs.find(x=>x.id===q.typeId);
+    const rem = Math.max(0, Math.round((q.finishAt - Date.now())/1000));
+    const item = document.createElement('div'); item.className='item';
+    item.innerHTML = `<div><strong>${t.title}</strong><div style="font-size:12px;color:var(--muted)">${rem}s</div></div><div style="width:140px" class="progress"><i style="width:${Math.max(0,Math.min(100,(1 - (q.finishAt - Date.now())/(t.trainTime*1000))*100))}%"></i></div>`;
+    qDiv.appendChild(item);
+  });
+  panel.appendChild(qDiv);
+}
+
+/* ============================
+   تدريب مكتمل — نقل إلى الجيش
+   ============================ */
+function checkTrainQueue(){
+  const now = Date.now();
+  let changed = false;
+  for(let i = state.trainQueue.length-1; i>=0; i--){
+    if(state.trainQueue[i].finishAt <= now){
+      const t = troopDefs.find(x=>x.id===state.trainQueue[i].typeId);
+      state.army.push({id:t.id, atk:t.atk, hp:t.hp});
+      state.trainQueue.splice(i,1);
+      changed = true;
+      beep('ready');
+    }
+  }
+  if(changed){ saveState(); renderAll(); }
+}
+
+/* ============================
+   صف البناء يكتمل — تنفيذ البناء/ترقية
+   ============================ */
+function checkBuildQueue(){
+  const now = Date.now();
+  let changed=false;
+  for(let i = state.buildQueue.length-1; i>=0; i--){
+    if(state.buildQueue[i].finishAt <= now){
+      const q = state.buildQueue[i];
+      const slot = q.slot;
+      const def = buildingDefs.find(b=>b.id===q.typeId);
+      if(q.upgrade){
+        // upgrade existing
+        if(state.grid[slot]) state.grid[slot].level = Math.min(def.maxLevel, state.grid[slot].level + 1);
+      } else {
+        // place new building level 1
+        state.grid[slot] = {id: def.id, level:1};
+        if(def.storage) state.capacity += def.storage;
+      }
+      state.buildQueue.splice(i,1);
+      changed=true;
+      beep('built');
+    }
+  }
+  if(changed){ saveState(); renderAll(); }
+}
+
+/* ============================
+   توليد الموارد من المباني
+   ============================ */
+function generateResources(){
+  // حسب مستوى المبنى يعلى الانتاج
+  let g=0,e=0;
+  state.grid.forEach(cell=>{
+    if(!cell) return;
+    const def = buildingDefs.find(b=>b.id===cell.id);
+    if(def && def.baseGen){
+      g += def.baseGen.gold * cell.level;
+      e += def.baseGen.elixir * cell.level;
+    }
+  });
+  // apply to state but capped by capacity
+  state.gold = Math.min(state.capacity, state.gold + g);
+  state.elixir = Math.min(state.capacity, state.elixir + e);
+  saveState(); renderAll();
+}
+
+/* ============================
+   معركة مبسطة
+   ============================ */
+let battleState = null;
+function openBattle(){
+  // reset HP
+  battleState = {
+    enemyHp: 150 + state.level*30,
+    myHp: 150 + state.level*20,
+    troops: JSON.parse(JSON.stringify(state.army)) // snapshot
+  };
+  document.getElementById('enemyHpBar').style.width = '100%';
+  document.getElementById('myHpBar').style.width = '100%';
+  renderArmyPreview();
+}
+function renderArmyPreview(){
+  const preview = document.getElementById('armyPreview');
+  preview.innerHTML = '';
+  battleState.troops.forEach(u=>{
+    const tDef = troopDefs.find(x=>x.id===u.id);
+    const el = document.createElement('div'); el.className='troop'; el.textContent = tDef.title.charAt(0);
+    preview.appendChild(el);
+  });
+}
+document.getElementById('btnAttack').addEventListener('click', ()=>{
+  if(!battleState) { openBattle(); return; }
+  if(battleState.troops.length===0){ alert('ليس لديك قوات في الجيش!'); beep('error'); return; }
+  // تبسيط: مجموع الهجوم
+  const totalAtk = battleState.troops.reduce((s,u)=> s + (troopDefs.find(t=>t.id===u.id).atk),0);
+  const damageToEnemy = Math.floor(totalAtk * (1 + Math.random()*0.4));
+  battleState.enemyHp = Math.max(0, battleState.enemyHp - damageToEnemy);
+  // enemy deals random damage
+  const enemyAtk = 10 + Math.floor(Math.random()*30);
+  battleState.myHp = Math.max(0, battleState.myHp - enemyAtk);
+  // casualties: بعض الوحدات تتعرض للضرر
+  battleState.troops.forEach(u=> u.hp -= Math.floor(Math.random()*20));
+  battleState.troops = battleState.troops.filter(u=> u.hp>0);
+  document.getElementById('enemyHpBar').style.width = Math.max(0, (battleState.enemyHp / (150 + state.level*30) * 100)) + '%';
+  document.getElementById('myHpBar').style.width = Math.max(0, (battleState.myHp / (150 + state.level*20) * 100)) + '%';
+  renderArmyPreview();
+  beep('attack');
+  if(battleState.enemyHp===0){
+    // victory
+    const rewardGold = 120 + state.level*40;
+    state.gold = Math.min(state.capacity, state.gold + rewardGold);
+    state.wins +=1;
+    // consume units used (take snapshot as casualties persisted)
+    state.army = battleState.troops.slice();
+    saveState(); renderAll();
+    alert('انتصرت! مكافأة: ' + rewardGold + ' ذهب.');
+    openBattle(); // reset
+  }
+  if(battleState.myHp===0){
+    alert('هزيمة! بعض قواتك فقدت، أعد التدريب.');
+    state.army = battleState.troops.slice();
+    saveState(); renderAll();
+    openBattle();
+  }
+});
+
+/* ============================
+   صوت وموسيقى باستخدام WebAudio
+   ============================ */
+let audioCtx = null;
+function ensureAudio(){
+  if(audioCtx) return audioCtx;
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+let musicInterval = null;
+function startMusic(){
+  if(!state.musicOn) return;
+  const ctx = ensureAudio();
+  if(musicInterval) clearInterval(musicInterval);
+  // simple bombastic drum loop synthesized
+  let t = 0;
+  musicInterval = setInterval(()=>{
+    const now = ctx.currentTime;
+    // Kick
+    playDrum(now, 0.02, 80, 0.8);
+    playDrum(now + 0.3, 0.02, 75, 0.6);
+    // snare (noise)
+    playSnare(now + 0.5);
+    // toms
+    playTom(now + 0.8, 120);
+    t++;
+  }, 1000 * 1.5);
+}
+function stopMusic(){ if(musicInterval) clearInterval(musicInterval); musicInterval=null; }
+function toggleMusic(){ state.musicOn = !state.musicOn; if(state.musicOn) startMusic(); else stopMusic(); saveState(); }
+
+function playDrum(when, length=0.04, freq=100, gain=0.8){
+  const ctx = ensureAudio();
+  const osc = ctx.createOscillator(); const gainNode = ctx.createGain();
+  osc.type = 'sine'; osc.frequency.setValueAtTime(freq, when);
+  gainNode.gain.setValueAtTime(gain, when); gainNode.gain.exponentialRampToValueAtTime(0.001, when + length);
+  osc.connect(gainNode); gainNode.connect(ctx.destination);
+  osc.start(when); osc.stop(when + length);
+}
+function playTom(when, freq){
+  playDrum(when, 0.07, freq, 0.6);
+}
+function playSnare(when){
+  const ctx = ensureAudio();
+  const bufferSize = ctx.sampleRate * 0.2;
+  const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for(let i=0;i<bufferSize;i++) data[i] = (Math.random()*2-1) * Math.exp(-i/2000);
+  const source = ctx.createBufferSource(); source.buffer = buffer;
+  const filter = ctx.createBiquadFilter(); filter.type = 'highpass'; filter.frequency.value = 1000;
+  const gain = ctx.createGain(); gain.gain.value = 0.5;
+  source.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+  source.start(when);
+}
+
+// small effect sounds
+function beep(type){
+  const ctx = ensureAudio();
+  const when = ctx.currentTime + 0.01;
+  if(type==='error'){
+    const o = ctx.createOscillator(); const g = ctx.createGain();
+    o.type='sawtooth'; o.frequency.setValueAtTime(220, when);
+    g.gain.setValueAtTime(0.15, when); g.gain.exponentialRampToValueAtTime(0.001, when + 0.2);
+    o.connect(g); g.connect(ctx.destination); o.start(when); o.stop(when+0.25);
+  } else if(type==='place' || type==='built' || type==='upgrade'){
+    const o = ctx.createOscillator(); const g = ctx.createGain();
+    o.type='triangle'; o.frequency.setValueAtTime(440, when);
+    g.gain.setValueAtTime(0.12, when); g.gain.exponentialRampToValueAtTime(0.001, when + 0.18);
+    o.connect(g); g.connect(ctx.destination); o.start(when); o.stop(when+0.2);
+  } else if(type==='train' || type==='ready'){
+    const o = ctx.createOscillator(); const g = ctx.createGain();
+    o.type='square'; o.frequency.setValueAtTime(660, when);
+    g.gain.setValueAtTime(0.08, when); g.gain.exponentialRampToValueAtTime(0.001, when + 0.12);
+    o.connect(g); g.connect(ctx.destination); o.start(when); o.stop(when+0.14);
+  } else if(type==='attack'){
+    playDrum(when, 0.04, 120, 0.8); playSnare(when+0.06);
+  }
+}
+
+/* ============================
+   حفظ وتحميل
+   ============================ */
+function saveState(){ localStorage.setItem('clash_state', JSON.stringify(state)); }
+function exportSave(){
+  const blob = new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href=url; a.download='clash-save.json'; a.click(); URL.revokeObjectURL(url);
+}
+function importSave(file){
+  const r = new FileReader();
+  r.onload = ()=> {
+    try{
+      const obj = JSON.parse(r.result);
+      state = obj; saveState(); renderAll(); alert('تم الاستيراد');
+    }catch(e){ alert('ملف غير صالح'); }
+  };
+  r.readAsText(file);
+}
+
+/* ============================
+   تحديث واجهة دورية وinitial render
+   ============================ */
+function renderAll(){
+  document.getElementById('gold').textContent = Math.floor(state.gold);
+  document.getElementById('elixir').textContent = Math.floor(state.elixir);
+  document.getElementById('cap').textContent = Math.floor(state.capacity || state.capacity === 0 ? state.capacity : 500);
+  document.getElementById('level').textContent = state.level;
+  document.getElementById('wins').textContent = state.wins;
+  renderGrid();
+  renderBuildQueue();
+  renderTrainPanel();
+  // army preview in battle view
+  const armyPreview = document.getElementById('armyPreview');
+  if(armyPreview){
+    armyPreview.innerHTML = '';
+    state.army.forEach(u=>{
+      const def = troopDefs.find(t=>t.id===u.id);
+      const el = document.createElement('div'); el.className='troop'; el.textContent = def.title.charAt(0);
+      armyPreview.appendChild(el);
+    });
+  }
+}
+
+/* ============================
+   دورية: توليد، إنهاء صفوف
+   ============================ */
+setInterval(()=>{
+  // speed multiplier
+  const now = Date.now();
+  // complete build queue and train queue
+  checkBuildQueue();
+  checkTrainQueue();
+  // generate resources every 6s
+  if(!window._lastGen || Date.now() - window._lastGen > 6000 / state.speed){
+    window._lastGen = Date.now();
+    generateResources();
+  }
+}, 1000);
+
+/* ============================
+   UI controls وربط الأحداث
+   ============================ */
+document.querySelectorAll('nav button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const view = btn.dataset.view;
+    document.querySelectorAll('.view').forEach(v=>v.style.display='none');
+    document.getElementById('view_' + view).style.display = 'block';
+    if(view === 'battle') openBattle();
+  });
+});
+
+document.getElementById('openBuild').addEventListener('click', ()=>{
+  // switch to build tab and render
+  document.querySelector('nav button[data-view="build"]').click();
+  showBuildPanel();
+});
+
+document.getElementById('btnSaveLocal').addEventListener('click', ()=>{ saveState(); alert('تم الحفظ محلياً'); });
+document.getElementById('btnLoadLocal').addEventListener('click', ()=>{ const s = JSON.parse(localStorage.getItem('clash_state')||'null'); if(s){ state = s; renderAll(); alert('تم التحميل'); } else alert('لا يوجد حفظ'); });
+document.getElementById('btnExport').addEventListener('click', exportSave);
+document.getElementById('btnImport').addEventListener('click', ()=>{
+  const input = document.createElement('input'); input.type='file'; input.accept='.json';
+  input.addEventListener('change', e=> {
+    if(e.target.files[0]) importSave(e.target.files[0]);
+  });
+  input.click();
+});
+
+document.getElementById('playMusic').addEventListener('click', ()=>{
+  toggleMusic();
+  if(state.musicOn){ startMusic(); } else stopMusic();
+});
+document.getElementById('fastForward').addEventListener('click', ()=>{
+  state.speed = state.speed === 1 ? 2 : 1;
+  alert('السرعة الآن: ×' + state.speed);
+  saveState();
+});
+
+/* ============================
+   init
+   ============================ */
+function init(){
+  // ensure town hall exists - if empty, place one in center
+  const hasTown = state.grid.some(g => g && g.id==='town');
+  if(!hasTown){
+    const center = Math.floor((GRID_ROWS*GRID_COLS)/2);
+    state.grid[center] = {id:'town', level:1};
+    // initial starter buildings
+    state.grid[center-1] = {id:'goldMine', level:1};
+    state.grid[center+1] = {id:'elixirPump', level:1};
+    state.grid[center-GRID_COLS] = {id:'cannon', level:1};
+    state.capacity = 500;
+    saveState();
+  }
+  renderAll();
+  showBuildPanel();
+  if(state.musicOn) startMusic();
+}
+init();
+
+/* ============================
+   SVG helpers (Flat icons embedded)
+   ============================ */
+function svgGoldMine(){ return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="20" width="52" height="30" rx="6" fill="#f59e0b"/><polygon points="10,20 32,6 54,20" fill="#f97316"/><circle cx="32" cy="36" r="6" fill="#fff7cc" opacity="0.9"/></svg>`; }
+function svgElixirPump(){ return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="18" width="44" height="36" rx="6" fill="#60a5fa"/><ellipse cx="32" cy="30" rx="10" ry="6" fill="#bfdbfe"/><rect x="22" y="36" width="20" height="14" rx="4" fill="#3b82f6"/></svg>`; }
+function svgCannon(){ return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="34" width="48" height="12" rx="6" fill="#6b7280"/><rect x="28" y="18" width="22" height="8" rx="4" fill="#4b5563"/><circle cx="18" cy="46" r="6" fill="#374151"/></svg>`; }
+function svgStorage(){ return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="14" width="48" height="36" rx="6" fill="#10b981"/><rect x="14" y="20" width="36" height="24" rx="4" fill="#34d399"/></svg>`; }
+function svgTown(){ return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect x="12" y="22" width="40" height="26" rx="6" fill="#ef4444"/><polygon points="8,22 32,6 56,22" fill="#f97316"/><rect x="26" y="32" width="12" height="14" rx="2" fill="#fff7cc"/></svg>`; }
+function svgBarb(){ return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect x="12" y="14" width="40" height="36" rx="6" fill="#f87171"/><circle cx="32" cy="28" r="8" fill="#fff"/><rect x="26" y="38" width="12" height="8" rx="4" fill="#7f1d1d"/></svg>`; }
+function svgArch(){ return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect x="12" y="12" width="40" height="40" rx="6" fill="#93c5fd"/><circle cx="32" cy="30" r="6" fill="#fff"/><rect x="30" y="36" width="4" height="12" fill="#1e3a8a"/></svg>`; }
+
+/* ============================
+   نهاية الملف
+   ============================ */
+</script>
+</body>
+</html>
